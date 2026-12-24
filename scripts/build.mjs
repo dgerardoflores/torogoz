@@ -32,6 +32,18 @@ await writeFile('dist/torogoz.umd.js', umd);
 await copyFile('types/index.d.ts', 'dist/torogoz.d.ts');
 await copyFile('types/index.d.ts', 'dist/torogoz.d.cts');
 
+// Types re-exported by each subpath declaration.
+const TYPES = {
+    holidays: 'Holiday, HolidayType, HolidayOptions, AdditionalHoliday',
+    phone: 'PhoneType, PhoneFormat, PhoneInspection',
+    dui: 'DuiInspection, DuiValidationReason',
+    nit: 'NitInspection, NitValidationReason',
+    nrc: 'NrcInspection',
+    license: 'LicenseInspection',
+    territory: 'Department, Municipality, District, LegacyMunicipality',
+    documents: 'InspectedDocument, DocumentInspection, DuiInspection, NrcInspection, NitInspection, NitValidationReason, LicenseInspection, DuiValidationReason'
+};
+
 // Each entry bundles only its own dependencies.
 const modules = {
     holidays: 'HOLIDAY_SOURCES, getHolidays, isHoliday',
@@ -53,9 +65,7 @@ for (const [name, exports] of Object.entries(modules)) {
         await writeFile('dist/' + name + '.' + extension, format === 'esm' ? annotateMetadata(output.outputFiles[0].text) : output.outputFiles[0].text);
         await writeFile('dist/' + name + '.' + declaration,
             'export { ' + exports + " } from './torogoz." + reference + "';\n" +
-            (name === 'holidays' ? "export type { Holiday, HolidayType, HolidayOptions, AdditionalHoliday } from './torogoz." + reference + "';\n" : '') +
-            (name === 'phone' ? "export type { PhoneType, PhoneFormat, PhoneInspection } from './torogoz." + reference + "';\n" : '') +
-            (name === 'documents' ? "export type { InspectedDocument, DocumentInspection, DuiInspection, NrcInspection, DuiValidationReason } from './torogoz." + reference + "';\n" : ''));
+            (TYPES[name] ? "export type { " + TYPES[name] + " } from './torogoz." + reference + "';\n" : ''));
     }
 }
 

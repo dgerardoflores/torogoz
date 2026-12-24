@@ -18,3 +18,11 @@ void phoneValid;
 import holidays = require('torogoz/holidays');
 const isDayOff: boolean = holidays.isHoliday('2027-12-25');
 void isDayOff;
+
+const duiInspection: dui.DuiInspection = dui.inspectDui('00016297-6');
+import nit = require('torogoz/nit');
+const nitInspection: nit.NitInspection = nit.inspectNit('06140507071048');
+import territory = require('torogoz/territory');
+const territoryDepartment: territory.Department = territory.getDepartments()[0];
+const territoryDistrict: territory.District | null = territory.getDistrict('06-23-14');
+void [duiInspection, nitInspection, territoryDepartment, territoryDistrict];
