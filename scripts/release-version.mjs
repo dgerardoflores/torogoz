@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { nextVersion, parseVersion } from './release-policy.mjs';
+import { parseVersion, planRelease } from './release-policy.mjs';
 
 const run = (command, args) => execFileSync(command, args, { encoding: 'utf8' }).trim();
 const git = (...args) => run('git', args);
@@ -20,16 +20,27 @@ const head = git('rev-parse', 'HEAD');
 let baseline = typeof published.gitHead === 'string' && /^[a-f0-9]{40}$/i.test(published.gitHead) &&
     ancestor(published.gitHead) ? published.gitHead : null;
 if (!baseline && ancestor('refs/tags/v' + published.version)) baseline = 'refs/tags/v' + published.version;
+const headIsPublished = !!baseline && git('rev-parse', baseline + '^{commit}') === head;
+const messages = baseline && !headIsPublished
+    ? git('log', '--format=%B%x00', baseline + '..HEAD').split('\0').map(s => s.trim()).filter(Boolean)
+    : [];
+const plan = planRelease({
+    publishedVersion: published.version,
+    localVersion: pkg.version,
+    hasBaseline: !!baseline,
+    headIsPublished,
+    messages
+});
 
-if (baseline && git('rev-parse', baseline + '^{commit}') === head) {
-    console.log('This commit is already published.');
+if (!plan.publish) {
+    console.log(plan.reason === 'already-published'
+        ? 'This commit is already published.'
+        : 'No published baseline found and package.json version is not higher than ' + published.version + '. Skipping publish.');
     output('publish', 'false');
 } else {
-    if (!baseline) console.warn('No published commit or release tag found. Reviewing full history for a conservative first release.');
-    const range = baseline ? baseline + '..HEAD' : 'HEAD';
-    const messages = git('log', '--format=%B%x00', range).split('\0').map(s => s.trim()).filter(Boolean);
-    const next = nextVersion(published.version, pkg.version, messages);
-    if (next !== pkg.version) run('pnpm', ['version', next, '--no-git-checks', '--no-git-tag-version', '--ignore-scripts']);
-    console.log('Publishing ' + pkg.name + '@' + next);
+    if (!baseline) console.warn('No published baseline found; publishing the explicit package.json version ' + plan.version + '.');
+    if (plan.version !== pkg.version) run('pnpm', ['version', plan.version, '--no-git-checks', '--no-git-tag-version']);
+    console.log('Publishing ' + pkg.name + '@' + plan.version);
     output('publish', 'true');
+    output('version', plan.version);
 }

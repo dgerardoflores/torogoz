@@ -32,12 +32,12 @@ Para DTE, consulta el procedimiento y las limitaciones en [Fuentes](data-sources
 
 ## Publicación
 
-El workflow publica en npm al recibir un push a `main` después de las pruebas. Usa commits convencionales para determinar la versión desde la última publicación.
+El workflow publica en npm al recibir un push a `main` después de las pruebas. Usa `npm publish` (la CLI de npm registra `gitHead`, que sirve de línea base para la próxima versión) y `pnpm` para instalar, probar y actualizar la versión. Usa commits convencionales para determinar la versión desde la última publicación.
 
 - `fix:` incrementa el parche.
 - `feat:` incrementa la versión menor.
 - `feat!:` o un pie `BREAKING CHANGE:` incrementa la versión mayor.
 
-Otros commits incrementan el parche. Se respeta una versión explícita superior en `package.json`. Si npm no registra un commit y no existe la etiqueta correspondiente, el flujo revisa todo el historial y puede incrementar más la primera versión. Una reejecución del mismo commit publicado se omite.
+Otros commits incrementan el parche. Se respeta una versión explícita superior en `package.json`. Si npm no registra un commit y no existe la etiqueta `v<versión>`, el flujo no revisa todo el historial: sólo publica cuando `package.json` ya tiene una versión superior a la publicada; en caso contrario omite la publicación. Tras publicar, el workflow crea y empuja la etiqueta `v<versión>`. Una reejecución del mismo commit publicado se omite.
 
 Trabaja en `dev` y abre un pull request hacia `main`.
