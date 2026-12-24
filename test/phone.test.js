@@ -33,3 +33,14 @@ test('rejects malformed, foreign and special service numbers', () => {
     }
     assert.equal(createRequire(import.meta.url)('torogoz/phone').validatePhone('22223333'), true);
 });
+
+test('accepts spaces and hyphens between the country prefix and the number', () => {
+    for (const input of ['+503 - 7890 1234', '503 - 7890 1234', '+503 -7890 1234', '00503 - 7890 1234']) {
+        assert.equal(validatePhone(input), true);
+        assert.equal(formatPhone(input), '7890-1234');
+        assert.equal(formatPhone(input, 'e164'), '+50378901234');
+    }
+    for (const input of ['+503--7890 1234', '+503--7890-1234']) {
+        assert.equal(validatePhone(input), false);
+    }
+});

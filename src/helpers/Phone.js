@@ -4,7 +4,7 @@ function nationalNumber(value) {
     let input = value.trim();
     const prefix = /^(?:\+503|00503)/.exec(input) ||
         (/^503/.test(input) && input.replace(/[^0-9]/g, '').length === 11 ? ['503'] : null);
-    if (prefix) input = input.slice(prefix[0].length).replace(/^(?: +| *- *)/, '');
+    if (prefix) input = input.slice(prefix[0].length).replace(/^(?: +-? *|- *)/, '');
     // Accept common separators and balanced groups of digits only.
     if (!/^(?:\([0-9]+\)|[0-9]+)(?:(?: +| *- *)(?:\([0-9]+\)|[0-9]+))*$/.test(input)) return null;
     const digits = input.replace(/[ ()-]/g, '');
