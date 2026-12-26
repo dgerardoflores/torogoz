@@ -17,7 +17,8 @@ FIELDS = {
     "codActividad": "019", "codPais": "020", "codDocAsociado": "021",
     "tipoDoc": "022", "tipoGeneracion": "007", "tipoPersona": "029",
     "codIncoterms": "031", "codDomiciliado": "032", "tipoRegimen": "033",
-    "regimen": "028", "recintoFiscal": "027", "codigoRetencionMH": "006"
+    "regimen": "028", "recintoFiscal": "027", "codigoRetencionMH": "006",
+    "bienTitulo": "025", "tipoDonacion": "026"
 }
 
 def nullable_paths(schema, fields):

@@ -72,3 +72,22 @@ test('rejects malformed catalog paths while preserving schema-nullable fields', 
         cuerpoDocumento: [{ codTributo: null, tributos: null }]
     }).valid, true);
 });
+
+test('validates donation type (CAT-026) and remittance title (CAT-025)', () => {
+    assert.deepEqual(validateDteCatalogFields({
+        identificacion: { tipoDte: '15' },
+        cuerpoDocumento: [{ tipoDonacion: 9 }]
+    }).issues, [{ path: 'cuerpoDocumento[0].tipoDonacion', code: 'INVALID_CATALOG_CODE', catalog: 'CAT-026' }]);
+    assert.equal(validateDteCatalogFields({
+        identificacion: { tipoDte: '15' },
+        cuerpoDocumento: [{ tipoDonacion: 1 }, { tipoDonacion: 2 }, { tipoDonacion: 3 }]
+    }).valid, true);
+    assert.deepEqual(validateDteCatalogFields({
+        identificacion: { tipoDte: '04' },
+        receptor: { bienTitulo: '99' }
+    }).issues, [{ path: 'receptor.bienTitulo', code: 'INVALID_CATALOG_CODE', catalog: 'CAT-025' }]);
+    assert.equal(validateDteCatalogFields({
+        identificacion: { tipoDte: '04' },
+        receptor: { bienTitulo: '04' }
+    }).valid, true);
+});
