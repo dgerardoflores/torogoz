@@ -15,17 +15,32 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.29.0
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
       - run: npm install --global npm@11.16.0
-      - run: npm ci
-      - run: npm test
-      - run: node scripts/release-version.mjs
-      - run: npm publish --access public
+      - run: pnpm install --frozen-lockfile
+      - run: python3 scripts/pack-territory.py --check
+      - run: pnpm test
+      - id: release
+        run: node scripts/release-version.mjs
+      - if: steps.release.outputs.publish == 'true'
+        run: npm publish --access public
+      - if: steps.release.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            git tag "v$VERSION"
+            git push origin "v$VERSION"
+          fi

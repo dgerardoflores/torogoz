@@ -1,18 +1,29 @@
-import TypeDocuments from '../interfaces/typeDocuments.js';
+import { validatePhone, formatPhone, inspectPhone, getPhoneType } from '../helpers/Phone.js';
+import { getHolidays, isHoliday } from '../helpers/Holidays.js';
 import { validateDUI, normalizeDui, calculateDuiCheckDigit } from '../helpers/DUI.js';
 import { validateNIT, normalizeNit, calculateNitCheckDigit, inspectNit } from '../helpers/NIT.js';
 import { compactNrc, normalizeNrc, validateNrcFormat } from '../helpers/NRC.js';
 import { inspectLicense, normalizeLicense, validateLicense, normalizeLicenseControl } from '../helpers/License.js';
+import { inspectDui } from '../helpers/DUI.js';
+import { inspectNrc } from '../helpers/NRC.js';
+import { inspectDocument } from '../helpers/Documents.js';
 import * as Location from '../helpers/Location.js';
 
 const validators = {
-    [TypeDocuments.DUI]: validateDUI,
-    [TypeDocuments.NIT]: validateNIT,
-    [TypeDocuments.NRC]: validateNrcFormat,
-    [TypeDocuments.LICENCIA]: validateLicense
+    DUI: validateDUI,
+    NIT: validateNIT,
+    NRC: validateNrcFormat,
+    LICENCIA: validateLicense
 };
 
 class Torogoz {
+    static getHolidays(year, options) { return getHolidays(year, options); }
+    static isHoliday(date, options) { return isHoliday(date, options); }
+    static validatePhone(value) { return validatePhone(value); }
+    static formatPhone(value, format) { return formatPhone(value, format); }
+    static inspectPhone(value) { return inspectPhone(value); }
+    static getPhoneType(value) { return getPhoneType(value); }
+
     static validateDocument(data) {
         if (!data) throw new Error('You must send a document type and number');
         const { typeDocument, document } = data;
@@ -21,6 +32,22 @@ class Torogoz {
         }
         if (document === undefined) throw new Error('You must send a document number');
         return validators[typeDocument](document);
+    }
+
+    static inspectDocument(input) {
+        return inspectDocument(input);
+    }
+
+    static inspectDui(document) {
+        return inspectDui(document);
+    }
+
+    static inspectNrc(document) {
+        return inspectNrc(document);
+    }
+
+    static formatDui(document) {
+        return normalizeDui(document);
     }
 
     static normalizeDui(document) {
