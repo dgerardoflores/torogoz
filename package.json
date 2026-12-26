@@ -1,6 +1,6 @@
 {
   "name": "torogoz",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "Utilidades de El Salvador para JavaScript y TypeScript: DUI, NIT, NRC, DTE, teléfonos, municipios y asuetos.",
   "main": "./dist/torogoz.cjs",
   "type": "module",
