@@ -97,3 +97,33 @@ const holiday: boolean = Torogoz.isHoliday('2027-12-25') && isHoliday('2027-08-0
 // @ts-expect-error A year must be numeric
 getHolidays('2027');
 void [holidays, holiday];
+
+import { type DuiInspection as SubpathDuiInspection } from 'torogoz/dui';
+import { type NitInspection as SubpathNitInspection, type NitValidationReason as SubpathNitReason } from 'torogoz/nit';
+import { type NrcInspection as SubpathNrcInspection } from 'torogoz/nrc';
+import { type LicenseInspection as SubpathLicenseInspection } from 'torogoz/license';
+import {
+    type Department as SubpathDepartment, type Municipality as SubpathMunicipality,
+    type District as SubpathDistrict, type LegacyMunicipality as SubpathLegacyMunicipality
+} from 'torogoz/territory';
+import {
+    type NitInspection as DocumentsNitInspection, type NitValidationReason as DocumentsNitReason,
+    type LicenseInspection as DocumentsLicenseInspection
+} from 'torogoz/documents';
+const subpathDuiInspection: SubpathDuiInspection = inspectDui('00016297-6');
+const subpathNitInspection: SubpathNitInspection = inspectNit('06140507071048');
+const subpathNitReason: SubpathNitReason | null = subpathNitInspection.reason;
+const subpathNrcInspection: SubpathNrcInspection = inspectNrc('177368-2');
+const subpathLicenseInspection: SubpathLicenseInspection = {
+    valid: true, kind: 'dui', normalized: '00016297-5', reason: null, expectedCheckDigit: '5'
+};
+const subpathDepartments: SubpathDepartment[] = Torogoz.getDepartments();
+const subpathMunicipalities: SubpathMunicipality[] = Torogoz.getCurrentMunicipalities('06');
+const subpathDistricts: SubpathDistrict[] = Torogoz.getDistricts('06-23');
+const subpathLegacy: SubpathLegacyMunicipality[] = Torogoz.getLegacyMunicipalities('06');
+const documentsNit: DocumentsNitInspection | null = null;
+const documentsReason: DocumentsNitReason | null = null;
+const documentsLicense: DocumentsLicenseInspection | null = null;
+void [subpathDuiInspection, subpathNitReason, subpathNrcInspection, subpathLicenseInspection,
+    subpathDepartments, subpathMunicipalities, subpathDistricts, subpathLegacy,
+    documentsNit, documentsReason, documentsLicense];
