@@ -32,3 +32,20 @@ export function nextVersion(published, local, messages) {
     parseVersion(calculated);
     return compareVersions(local, calculated) > 0 ? local : calculated;
 }
+
+/**
+ * Decide whether to publish and which version to use.
+ * Without a baseline (gitHead or tag), only an explicit higher version in package.json is published.
+ */
+export function planRelease({ publishedVersion, localVersion, hasBaseline, headIsPublished, messages = [] }) {
+    parseVersion(publishedVersion);
+    parseVersion(localVersion);
+    if (headIsPublished) return { publish: false, version: publishedVersion, reason: 'already-published' };
+    if (!hasBaseline) {
+        return compareVersions(localVersion, publishedVersion) > 0
+            ? { publish: true, version: localVersion, reason: 'explicit-version' }
+            : { publish: false, version: publishedVersion, reason: 'no-baseline' };
+    }
+    const version = nextVersion(publishedVersion, localVersion, messages);
+    return { publish: true, version, reason: version === localVersion ? 'explicit-version' : 'conventional-commits' };
+}
