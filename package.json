@@ -1,6 +1,6 @@
 {
   "name": "torogoz",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "description": "Utilidades de El Salvador para JavaScript y TypeScript: DUI, NIT, NRC, DTE, teléfonos, municipios y asuetos.",
   "main": "./dist/torogoz.cjs",
   "type": "module",
@@ -46,12 +46,12 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dgerardoflores/Torogoz.git"
+    "url": "git+https://github.com/dgerardoflores/torogoz.git"
   },
   "bugs": {
-    "url": "https://github.com/dgerardoflores/Torogoz/issues"
+    "url": "https://github.com/dgerardoflores/torogoz/issues"
   },
-  "homepage": "https://github.com/dgerardoflores/Torogoz#readme",
+  "homepage": "https://github.com/dgerardoflores/torogoz#readme",
   "engines": {
     "node": ">=18.20"
   },
